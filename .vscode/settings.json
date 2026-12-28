@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "The-Locked-Door.slnx"
+    "dotnet.defaultSolution": "The Locked Door.slnx"
 }
