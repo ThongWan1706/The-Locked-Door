@@ -13,10 +13,11 @@ public class Dialogue : MonoBehaviour
         [TextArea] public string text;
     }
 
-    public GameObject panel;
+    public GameObject panel;                 // drag Panel here, NOT DialogueCanvas
     public TMP_Text nameText;
     public TMP_Text lineText;
     public InputActionReference nextButton;
+    public bool playOnStart = true;          // untick for the mother's conversation
     public Line[] lines;
     public UnityEvent onFinished;
 
@@ -25,6 +26,16 @@ public class Dialogue : MonoBehaviour
 
     void Start()
     {
+        panel.SetActive(false);
+        finished = true;
+        if (playOnStart) Begin();
+    }
+
+    // Starts the conversation
+    public void Begin()
+    {
+        index = 0;
+        finished = false;
         panel.SetActive(true);
         ShowLine();
     }
@@ -46,15 +57,15 @@ public class Dialogue : MonoBehaviour
 
     IEnumerator Finish()
     {
-    finished = true;
+        finished = true;
 
-    // Wait for the trigger to be released
+        // Wait for the trigger to be released, so the last
+        // press doesn't click a circle by accident
         while (nextButton.action.IsPressed()) yield return null;
         yield return null;
         yield return null;
 
-        Debug.Log("Conversation finished");
         onFinished.Invoke();
-        panel.SetActive(false);   // hide the box last
+        panel.SetActive(false);
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -6,9 +7,16 @@ public class DoorInteract : MonoBehaviour
 {
     [SerializeField] Animator animator;                 // Animator on WoodenDoorPivot
     [SerializeField] XRSimpleInteractable handle;       // the door knob
-    [SerializeField] GameObject prompt;                 // For the red circle
+    [SerializeField] GameObject prompt;                 // the red circle
     [SerializeField] bool isLocked = false;
     [SerializeField] float closeDelay = 0.5f;           // wait a bit after leaving
+
+    [Header("Sounds")]
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip openSound;
+    [SerializeField] AudioClip closeSound;
+
+    public UnityEvent onOpened;                         // what happens after the door opens
 
     static readonly int IsOpenHash = Animator.StringToHash("IsOpen");
     bool isOpen;
@@ -17,6 +25,7 @@ public class DoorInteract : MonoBehaviour
     void Awake()
     {
         if (animator == null) animator = GetComponent<Animator>();
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
     }
 
     void OnEnable()
@@ -29,14 +38,15 @@ public class DoorInteract : MonoBehaviour
         if (handle) handle.selectEntered.RemoveListener(OnHandleGrabbed);
     }
 
-    // NEW: called by the red circle, works from any distance
+    // Called by the red circle, works from any distance
     public void OpenDoor()
     {
         if (isLocked || isOpen) return;
         SetOpen(true);
+        onOpened.Invoke();
     }
 
-    // Grabbing the knob still works when the player is close
+    // Grabbing the knob works when the player is close
     void OnHandleGrabbed(SelectEnterEventArgs args)
     {
         if (playerInZone) OpenDoor();
@@ -49,20 +59,29 @@ public class DoorInteract : MonoBehaviour
         CancelInvoke(nameof(CloseDoor));   // came back before it closed
     }
 
+    // Called by DoorTriggerZone, and by Point_LivingRoom
     public void PlayerExited()
     {
         playerInZone = false;
         if (isOpen) Invoke(nameof(CloseDoor), closeDelay);
     }
 
-    void CloseDoor() => SetOpen(false);
+    void CloseDoor()
+    {
+        if (isOpen) SetOpen(false);
+    }
 
     void SetOpen(bool open)
     {
         isOpen = open;
         animator.SetBool(IsOpenHash, open);
-        if (prompt) prompt.SetActive(!open);   // NEW: hide when open, show when closed
+        if (prompt && open) prompt.SetActive(false);   // hide the circle for good
+
+        // Play the matching sound
+        AudioClip clip = open ? openSound : closeSound;
+        if (audioSource && clip) audioSource.PlayOneShot(clip);
     }
 
+    // Called when the conversation finishes
     public void Unlock() => isLocked = false;
 }

@@ -8,6 +8,7 @@ public class TeleportPoint : MonoBehaviour
     public SceneFader fader;        // FadeCanvas
     public float waitBefore = 0f;   // e.g. time to see the door open
     public UnityEvent onArrive;     // what happens after arriving
+    public UnityEvent whileBlack;  
 
     bool busy;
 
@@ -41,6 +42,8 @@ public class TeleportPoint : MonoBehaviour
         if (body) body.enabled = true;
         if (blocker) blocker.enabled = true;
 
+        whileBlack.Invoke();
+        yield return new WaitForSeconds(1.5f);   // time for the door to close
         yield return fader.Fade(0);
         busy = false;
         onArrive.Invoke();
