@@ -9,6 +9,7 @@ public class MainMenu : MonoBehaviour
     public float fadeSeconds = 1f;
     public float disclaimerSeconds = 6f;
     public string gameScene = "UpdatedTheLockedDoor";
+    public SceneFader fader;
 
     void Start()
     {
@@ -33,8 +34,8 @@ public class MainMenu : MonoBehaviour
         loading.allowSceneActivation = false;
 
         yield return new WaitForSeconds(disclaimerSeconds);
-        yield return Fade(disclaimerPanel, 0);    // disclaimer fades out
-
+        yield return fader.Fade(1);  
+        
         loading.allowSceneActivation = true;
     }
 
