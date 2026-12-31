@@ -34,8 +34,10 @@ public class MainMenu : MonoBehaviour
         loading.allowSceneActivation = false;
 
         yield return new WaitForSeconds(disclaimerSeconds);
+        yield return Fade(disclaimerPanel, 0);   
         yield return fader.Fade(1);  
         
+
         loading.allowSceneActivation = true;
     }
 
