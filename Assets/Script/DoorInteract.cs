@@ -6,6 +6,7 @@ public class DoorInteract : MonoBehaviour
 {
     [SerializeField] Animator animator;                 // Animator on WoodenDoorPivot
     [SerializeField] XRSimpleInteractable handle;       // the door knob
+    [SerializeField] GameObject prompt;                 // For the red circle
     [SerializeField] bool isLocked = false;
     [SerializeField] float closeDelay = 0.5f;           // wait a bit after leaving
 
@@ -20,15 +21,25 @@ public class DoorInteract : MonoBehaviour
 
     void OnEnable()
     {
-        Debug.Log($"DoorInteract ready. Handle = {(handle ? handle.name : "NONE")}");
         if (handle) handle.selectEntered.AddListener(OnHandleGrabbed);
     }
-    void OnDisable() => handle.selectEntered.RemoveListener(OnHandleGrabbed);
 
+    void OnDisable()
+    {
+        if (handle) handle.selectEntered.RemoveListener(OnHandleGrabbed);
+    }
+
+    // NEW: called by the red circle, works from any distance
+    public void OpenDoor()
+    {
+        if (isLocked || isOpen) return;
+        SetOpen(true);
+    }
+
+    // Grabbing the knob still works when the player is close
     void OnHandleGrabbed(SelectEnterEventArgs args)
     {
-        if (isLocked || isOpen || !playerInZone) return;
-        SetOpen(true);
+        if (playerInZone) OpenDoor();
     }
 
     // Called by DoorTriggerZone
@@ -50,6 +61,7 @@ public class DoorInteract : MonoBehaviour
     {
         isOpen = open;
         animator.SetBool(IsOpenHash, open);
+        if (prompt) prompt.SetActive(!open);   // NEW: hide when open, show when closed
     }
 
     public void Unlock() => isLocked = false;
