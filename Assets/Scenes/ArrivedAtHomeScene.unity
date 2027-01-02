@@ -35578,7 +35578,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4168978706174100456, guid: 079d84d1c3e7d7949937337cb135eac5, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8797249391116755723, guid: 079d84d1c3e7d7949937337cb135eac5, type: 3}
       propertyPath: m_Pivot.x
@@ -35622,7 +35622,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8797249391116755723, guid: 079d84d1c3e7d7949937337cb135eac5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.313
+      value: -1.283
       objectReference: {fileID: 0}
     - target: {fileID: 8797249391116755723, guid: 079d84d1c3e7d7949937337cb135eac5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -38118,6 +38118,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1135089101}
+    - targetCorrespondingSourceObject: {fileID: 1680501586, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1813814502}
     - targetCorrespondingSourceObject: {fileID: 1767192433, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 693214945}
@@ -61867,8 +61870,8 @@ MonoBehaviour:
   lastMessageDarkness: 0.7
   blackSeconds: 1.5
   peakBlur: 0.8
-  cameraShake: {fileID: 0}
-  peakShake: 1
+  cameraShake: {fileID: 1813814502}
+  peakShake: 0.799
   soundsToStop:
   - {fileID: 1902366286}
   - {fileID: 210277197}
@@ -102323,6 +102326,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1920707345}
   m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
+--- !u!1 &1813814500 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1680501586, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 441087506}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1813814502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813814500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b12ed6629870ea4f8504d26a532dbf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
+  amount: 0
+  distance: 0.00779
+  speed: 9
 --- !u!43 &1839790914
 Mesh:
   m_ObjectHideFlags: 0
