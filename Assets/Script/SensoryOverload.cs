@@ -29,15 +29,37 @@ public class SensoryOverload : MonoBehaviour
     public float darknessStartsAt = 0.3f;
     [Range(0, 1)] public float peakDarkness = 1f;
 
-    [Header("After calming down (e.g. headphones on)")]
+    [Header("Headphones on (muffled)")]
     [Range(0, 1)] public float calmVolume = 0.05f;
     [Range(0, 1)] public float calmPanting = 0f;
     [Range(0, 1)] public float calmDarkness = 0.4f;
-    public float calmSeconds = 2f;
+    public float calmSeconds = 2f;     // time to become muffled
+    [Range(100, 5000)]
+    [Tooltip("Lower = more muffled.")]
+    public float muffledCutoff = 500f;
+    public float muffledFor = 6f;      // how long the relief lasts
+
+    [Header("Noise comes back")]
+    public float returnSeconds = 8f;   // time to get loud again
+    [Range(0, 1)] public float returnVolume = 1f;
+    [Range(0, 1)] public float returnPanting = 0.7f;
+    [Range(0, 1)] public float returnDarkness = 1f;
 
     public UnityEvent onPeak;          // what happens at the worst point
+    public UnityEvent onReturned;      // what happens when it is loud again
+
+    const float ClearSound = 22000f;   // no muffling
 
     bool started;
+    AudioLowPassFilter muffle;
+
+    void Awake()
+    {
+        // The filter that makes the argument sound muffled
+        if (!argument.TryGetComponent(out muffle))
+            muffle = argument.gameObject.AddComponent<AudioLowPassFilter>();
+        muffle.cutoffFrequency = ClearSound;
+    }
 
     void Start()
     {
@@ -65,12 +87,20 @@ public class SensoryOverload : MonoBehaviour
         StartCoroutine(BuildUp());
     }
 
-    // Call this when the player puts the headphones on
+    // Call this when the headphones are on: muffled for a while, then loud again
+    [ContextMenu("Test Headphones")]
+    public void PutOnHeadphones()
+    {
+        StopAllCoroutines();
+        StartCoroutine(Headphones());
+    }
+
+    // Quietens everything and keeps it quiet
     [ContextMenu("Test Calm Down")]
     public void CalmDown()
     {
         StopAllCoroutines();
-        StartCoroutine(Calm());
+        StartCoroutine(ChangeTo(calmVolume, calmPanting, calmDarkness, ClearSound, calmSeconds));
     }
 
     IEnumerator BuildUp()
@@ -110,19 +140,37 @@ public class SensoryOverload : MonoBehaviour
         onPeak.Invoke();
     }
 
-    IEnumerator Calm()
+    IEnumerator Headphones()
     {
-        float fromVolume = argument.volume;
+        yield return ChangeTo(calmVolume, calmPanting, calmDarkness, muffledCutoff, calmSeconds);
+        Debug.Log("SensoryOverload: muffled", this);
+
+        yield return new WaitForSeconds(muffledFor);
+
+        yield return ChangeTo(returnVolume, returnPanting, returnDarkness, ClearSound, returnSeconds);
+        Debug.Log("SensoryOverload: noise is back", this);
+        onReturned.Invoke();
+    }
+
+    // Moves the sound and darkness smoothly to new values. The argument never stops.
+    IEnumerator ChangeTo(float volume, float pant, float dark, float cutoff, float seconds)
+    {
+        float fromVolume = Mathf.Max(0.001f, argument.volume);
+        float toVolume = Mathf.Max(0.001f, volume);
         float fromPanting = panting ? panting.volume : 0;
         float fromDarkness = darkness.amount;
+        float fromCutoff = muffle.cutoffFrequency;
+
+        if (panting && pant > 0 && !panting.isPlaying) panting.Play();
 
         float t = 0;
         while (t < 1)
         {
-            t = Mathf.Min(1, t + Time.deltaTime / Mathf.Max(0.01f, calmSeconds));
-            argument.volume = Mathf.Lerp(fromVolume, calmVolume, t);
-            if (panting) panting.volume = Mathf.Lerp(fromPanting, calmPanting, t);
-            darkness.amount = Mathf.Lerp(fromDarkness, calmDarkness, t);
+            t = Mathf.Min(1, t + Time.deltaTime / Mathf.Max(0.01f, seconds));
+            argument.volume = fromVolume * Mathf.Pow(toVolume / fromVolume, t);
+            muffle.cutoffFrequency = fromCutoff * Mathf.Pow(cutoff / fromCutoff, t);
+            if (panting) panting.volume = Mathf.Lerp(fromPanting, pant, t);
+            darkness.amount = Mathf.Lerp(fromDarkness, dark, t);
             yield return null;
         }
     }

@@ -13,16 +13,22 @@ public class Dialogue : MonoBehaviour
         [TextArea] public string text;
     }
 
-    public GameObject panel;                 // drag Panel here, NOT DialogueCanvas
+    public GameObject panel;
     public TMP_Text nameText;
     public TMP_Text lineText;
     public InputActionReference nextButton;
-    public bool playOnStart = true;          // untick for the mother's conversation
+    public bool playOnStart = true;
+
+    [Tooltip("Ticked = lines change by themselves. Unticked = the player pulls the trigger.")]
+    public bool autoPlay = false;
+    public float secondsPerLine = 4f;
+
     public Line[] lines;
     public UnityEvent onFinished;
 
     int index;
     bool finished;
+    float timer;
 
     void Start()
     {
@@ -42,7 +48,14 @@ public class Dialogue : MonoBehaviour
 
     void Update()
     {
-        if (finished || !nextButton.action.WasPressedThisFrame()) return;
+        if (finished) return;
+
+        if (autoPlay)
+        {
+            timer += Time.deltaTime;
+            if (timer < secondsPerLine) return;
+        }
+        else if (!nextButton.action.WasPressedThisFrame()) return;
 
         index++;
         if (index < lines.Length) ShowLine();
@@ -51,6 +64,7 @@ public class Dialogue : MonoBehaviour
 
     void ShowLine()
     {
+        timer = 0;
         nameText.text = lines[index].speaker;
         lineText.text = lines[index].text;
     }
@@ -61,9 +75,12 @@ public class Dialogue : MonoBehaviour
 
         // Wait for the trigger to be released, so the last
         // press doesn't click a circle by accident
-        while (nextButton.action.IsPressed()) yield return null;
-        yield return null;
-        yield return null;
+        if (!autoPlay)
+        {
+            while (nextButton.action.IsPressed()) yield return null;
+            yield return null;
+            yield return null;
+        }
 
         onFinished.Invoke();
         panel.SetActive(false);
