@@ -1596,6 +1596,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8639530556653331501, guid: 2ddbb53a4e0ede544adada4930bcf843, type: 3}
+      propertyPath: fadeInAtStart
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8795975913167151832, guid: 2ddbb53a4e0ede544adada4930bcf843, type: 3}
       propertyPath: m_Name
       value: FadeCanvas

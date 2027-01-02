@@ -35,6 +35,11 @@ public class PhoneSequence : MonoBehaviour
     public float lastMessageDarkness = 0.7f;
     public float blackSeconds = 1.5f;  // time to go fully black
 
+    [Header("Blur and shake")]
+    [Range(0, 1)] public float peakBlur = 0.8f;
+    public CameraShake cameraShake;    // on Camera Offset (optional)
+    [Range(0, 1)] public float peakShake = 1f;
+
     [Header("At the end")]
     public AudioSource[] soundsToStop; // argument, panting, house ambient
     public GameObject[] hideWhenBlack; // e.g. Left Controller, Right Controller
@@ -73,6 +78,9 @@ public class PhoneSequence : MonoBehaviour
 
         yield return new WaitForSeconds(holdLastMessage);
         yield return GoBlack();
+        Debug.Log("PhoneSequence: screen is black, running On Black", this);
+        if (onBlack.GetPersistentEventCount() == 0)
+            Debug.LogError("PhoneSequence: On Black is empty, so the ending will not show", this);
         onBlack.Invoke();
     }
 
@@ -108,14 +116,16 @@ public class PhoneSequence : MonoBehaviour
         float length = waitBefore + messages * vibrateSeconds + holdLastMessage;
         for (int i = 1; i < messages; i++) length += GapAfter(i, messages);
 
-        yield return ChangeDarkness(lastMessageDarkness, Mathf.Max(0.1f, length - 0.2f));
+        yield return ChangeView(lastMessageDarkness, peakShake, Mathf.Max(0.1f, length - 0.2f));
     }
 
-    IEnumerator ChangeDarkness(float center, float seconds)
+    IEnumerator ChangeView(float center, float shake, float seconds)
     {
         float fromAmount = darkness.amount;
         float fromEdge = darkness.edgeDarkness;
         float fromCenter = darkness.centerDarkness;
+        float fromBlur = darkness.blur;
+        float fromShake = cameraShake ? cameraShake.amount : 0;
 
         float t = 0;
         while (t < 1)
@@ -124,13 +134,15 @@ public class PhoneSequence : MonoBehaviour
             darkness.amount = Mathf.Lerp(fromAmount, 1, t);
             darkness.edgeDarkness = Mathf.Lerp(fromEdge, 1, t);
             darkness.centerDarkness = Mathf.Lerp(fromCenter, center, t);
+            darkness.blur = Mathf.Lerp(fromBlur, peakBlur, t);
+            if (cameraShake) cameraShake.amount = Mathf.Lerp(fromShake, shake, t);
             yield return null;
         }
     }
 
     IEnumerator GoBlack()
     {
-        StartCoroutine(ChangeDarkness(1, blackSeconds));
+        StartCoroutine(ChangeView(1, 0, blackSeconds));
 
         var from = new float[soundsToStop.Length];
         for (int i = 0; i < from.Length; i++)

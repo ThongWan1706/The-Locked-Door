@@ -1,11 +1,19 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
-// Add to Main Camera. Darkens the player's view from the edges inwards.
+// Add to Main Camera. Darkens the player's view from the edges inwards, and can blur it.
 public class DarknessVision : MonoBehaviour
 {
     [Range(0, 1)]
     [Tooltip("0 = normal view, 1 = full effect. SensoryOverload moves this for you.")]
     public float amount = 0f;
+
+    [Range(0, 1)]
+    [Tooltip("0 = sharp, 1 = very blurry. PhoneSequence moves this for you.")]
+    public float blur = 0f;
+    [Range(0.005f, 0.08f)]
+    [Tooltip("How strong the blur is at 1.")]
+    public float blurSize = 0.03f;
 
     [Header("How it looks at full effect")]
     [Range(0, 1)] public float edgeDarkness = 0.9f;
@@ -27,6 +35,7 @@ public class DarknessVision : MonoBehaviour
 
     Material material;
     MeshRenderer box;
+    UniversalAdditionalCameraData cameraData;
 
 #if UNITY_EDITOR
     // Right-click the component title to use this
@@ -59,6 +68,7 @@ public class DarknessVision : MonoBehaviour
         }
 
         material = new Material(shader);
+        cameraData = GetComponent<Camera>().GetUniversalAdditionalCameraData();
 
         // An invisible box around the player's head that the darkness is drawn on
         var go = new GameObject("DarknessBox");
@@ -72,9 +82,19 @@ public class DarknessVision : MonoBehaviour
         box.enabled = false;
     }
 
+    void OnDisable()
+    {
+        if (box) box.enabled = false;
+        if (cameraData) cameraData.requiresColorTexture = false;
+    }
+
     void LateUpdate()
     {
-        box.enabled = amount > 0.001f;
+        // The blur needs a copy of the camera picture, so only ask for it when blurring
+        bool blurring = blur > 0.001f;
+        if (cameraData.requiresColorTexture != blurring) cameraData.requiresColorTexture = blurring;
+
+        box.enabled = blurring || amount > 0.001f;
         if (!box.enabled) return;
 
         material.SetFloat("_Edge", edgeDarkness * amount);
@@ -82,6 +102,8 @@ public class DarknessVision : MonoBehaviour
         material.SetFloat("_ClearAngle", Mathf.Lerp(clearSizeStart, clearSizeEnd, amount));
         material.SetFloat("_SoftAngle", softness);
         material.SetFloat("_Width", width);
+        material.SetFloat("_Blur", blur);
+        material.SetFloat("_BlurSize", blurSize);
     }
 
     static Mesh MakeBox()
